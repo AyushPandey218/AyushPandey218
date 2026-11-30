@@ -21,8 +21,7 @@
 [![Instagram](https://img.shields.io/badge/Instagram-ayush__wg218-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/ayush_wg218)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/ayush_wg218)
 [![Support with Wise](https://img.shields.io/badge/Support%20with-Wise-9FE870?style=for-the-badge&logo=wise&logoColor=163300)](https://wise.com/pay/me/ayushp520)
-[![Wise](https://img.shields.io/badge/Wise-@ayushp520-9FE870?style=flat&logo=wise&logoColor=white)](https://wise.com/pay/me/ayushp520)
-[![Wise](https://img.shields.io/badge/Donate-Wise-00B9FF?style=flat-square&logo=wise&logoColor=white)](https://wise.com/pay/me/ayushp520)
+
 
 <br>
 
