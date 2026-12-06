@@ -1,17 +1,17 @@
 {
   "username": "AyushPandey218",
-  "generated_at": "2026-12-04T08:19:42Z",
+  "generated_at": "2026-12-06T14:37:31Z",
   "range": {
-    "start": "2025-11-30",
-    "end": "2026-12-04"
+    "start": "2025-12-07",
+    "end": "2026-12-06"
   },
-  "total_contributions": 1167,
-  "active_days": 288,
-  "avg_per_active_day": 4.1,
+  "total_contributions": 1200,
+  "active_days": 284,
+  "avg_per_active_day": 4.2,
   "current_streak": {
-    "length": 3,
+    "length": 5,
     "start": "2026-12-02",
-    "end": "2026-12-04"
+    "end": "2026-12-06"
   },
   "longest_streak": {
     "length": 90,
@@ -24,12 +24,8 @@
   },
   "monthly": [
     {
-      "month": "2025-11",
-      "total": 3
-    },
-    {
       "month": "2025-12",
-      "total": 67
+      "total": 52
     },
     {
       "month": "2026-01",
@@ -77,38 +73,10 @@
     },
     {
       "month": "2026-12",
-      "total": 53
+      "total": 104
     }
   ],
   "days": [
-    {
-      "date": "2025-11-30",
-      "count": 3
-    },
-    {
-      "date": "2025-12-01",
-      "count": 0
-    },
-    {
-      "date": "2025-12-02",
-      "count": 2
-    },
-    {
-      "date": "2025-12-03",
-      "count": 2
-    },
-    {
-      "date": "2025-12-04",
-      "count": 3
-    },
-    {
-      "date": "2025-12-05",
-      "count": 3
-    },
-    {
-      "date": "2025-12-06",
-      "count": 5
-    },
     {
       "date": "2025-12-07",
       "count": 0
@@ -1559,7 +1527,15 @@
     },
     {
       "date": "2026-12-04",
-      "count": 15
+      "count": 36
+    },
+    {
+      "date": "2026-12-05",
+      "count": 1
+    },
+    {
+      "date": "2026-12-06",
+      "count": 29
     }
   ]
 }
