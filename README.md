@@ -12,7 +12,7 @@
 
 ## Ayush Pandey
 
-**Fullstack & Front-end AI Engineer**
+**Fullstack Developer**
 
 ![Profile Views](https://komarev.com/ghpvc/?username=AyushPandey218&color=22d3ee&style=flat-square&label=Views)
 
