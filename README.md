@@ -1,7 +1,12 @@
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="./profile-top.png">
-  <img src="./profile-top.svg" alt="Ayush Pandey, Full Stack Developer pursuing an MCA in AI &amp; ML at K.R. Mangalam University in Haryana, India. NotchWave, WanderLap, FlowDeck, Swift Speak, and CodeQuest. Downloads do not apply to CodeQuest.">
-</picture>
+  <img src="./profile-top.svg" width="960" align="middle" alt="Ayush Pandey, Full Stack Developer pursuing an MCA in AI &amp; ML at K.R. Mangalam University in Haryana, India. Selected work.">
+</picture><br>
+<a href="https://github.com/AyushPandey218/NotchWave"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./project-notchwave.png"><img src="./project-notchwave.svg" width="960" align="middle" alt="NotchWave on GitHub. Windows music overlay. Word-by-word lyrics. 41 stars. 163 APK and EXE downloads."></picture></a><br>
+<a href="https://github.com/AyushPandey218/Wanderlap"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./project-wanderlap.png"><img src="./project-wanderlap.svg" width="960" align="middle" alt="WanderLap on GitHub. Indoor cycling tours. Live 3D navigation. 81 stars. 53 APK and EXE downloads."></picture></a><br>
+<a href="https://github.com/AyushPandey218/FlowDeck"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./project-flowdeck.png"><img src="./project-flowdeck.svg" width="960" align="middle" alt="FlowDeck on GitHub. Android remote for PC. Rust + Kotlin. 31 stars. 10 APK and EXE downloads."></picture></a><br>
+<a href="https://github.com/AyushPandey218/swift-speak"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./project-swift-speak.png"><img src="./project-swift-speak.svg" width="960" align="middle" alt="Swift Speak on GitHub. On-device dictation. Whisper + Rust. 36 stars. 2 APK and EXE downloads."></picture></a><br>
+<a href="https://github.com/AyushPandey218/Codequest"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./project-codequest.png"><img src="./project-codequest.svg" width="960" align="middle" alt="CodeQuest © on GitHub. Coding practice. Game challenges. 2 stars. Downloads not applicable."></picture></a>
 
 <p align="center">
 <a href="https://ayushpandey.is-a.dev"><img src="./profile-link-0.svg?v=2" width="98" align="middle" alt="Portfolio"></a>

@@ -31,7 +31,7 @@ jobs:
         run: node scripts/profile.mjs "$MODE"
       - name: Publish only verified changes
         run: |
-          git add -- README.md data/profile.json profile.svg profile.png profile-views.svg profile-{top,bottom}.{svg,png} profile-link-{0,1,2,3,4}.svg
+          git add -- README.md data/profile.json profile.svg profile.png profile-views.svg profile-{top,bottom}.{svg,png} profile-link-{0,1,2,3,4}.svg project-*.svg project-*.png
           if git diff --cached --quiet; then
             echo 'Nothing changed.'
             exit 0

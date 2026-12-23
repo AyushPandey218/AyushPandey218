@@ -2,7 +2,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
-import {render} from './card.mjs'
+import {render,rowNames,repositories} from './card.mjs'
 import {browser} from './browser.mjs'
 import {github,user} from './activity.mjs'
 export function safe(source){
@@ -15,12 +15,17 @@ export function safe(source){
 export function markdown(html,md){
   assert(!/<details\b/i.test(md),'Unexpected expanded statistics section')
   const pictures=[...html.matchAll(/<picture\b[^>]*>[\s\S]*?<\/picture>/gi)]
-  assert(pictures.length===2,'Markdown lost picture element')
-  for(const [i,name] of ['profile-top','profile-bottom'].entries()){
+  assert(pictures.length===7,'Markdown lost picture element')
+  for(const [i,name] of ['profile-top',...rowNames,'profile-bottom'].entries()){
     const picture=pictures[i][0]
     assert(picture.includes('prefers-reduced-motion: reduce')&&picture.includes(name+'.png')&&picture.includes(name+'.svg'),'Markdown lost '+name)
   }
-  const strip=html.slice(pictures[0].index+pictures[0][0].length,pictures[1].index)
+  const anchors=[...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)]
+  repositories.forEach((repo,i)=>{
+    const href='href="https://github.com/AyushPandey218/'+repo+'"'
+    assert(anchors.some(([,a,b])=>a.includes(href)&&b.includes(rowNames[i]+'.svg')&&b.includes(rowNames[i]+'.png')),'Missing project link for '+repo)
+  })
+  const strip=html.slice(pictures[5].index+pictures[5][0].length,pictures[6].index)
   assert(/<img\b[^>]*alt="Total profile views: [0-9,]+ as of [0-9-]+"/i.test(strip),'Markdown lost profile views')
   assert(strip.includes('profile-views.svg')&&strip.includes('komarev.com/ghpvc/'),'Missing counter or view badge')
   const targets=[...md.matchAll(/<a href="([^"]+)"><img src="\.\/([^"]+)"/g)]
@@ -40,8 +45,8 @@ export async function check(dir='.',make=false,offline=false){
   console.log('PASS SVG allowlist and resource restrictions')
   await browser(async b=>{
     for(const name of Object.keys(expected).filter(n=>n.endsWith('.svg')))await b.open(join(dir,name))
-    console.log('PASS browser XML parsing and text bounds for nine SVGs')
-    for(const name of ['profile','profile-top','profile-bottom']){
+    console.log('PASS browser XML parsing and text bounds for 14 SVGs')
+    for(const name of ['profile','profile-top','profile-bottom',...rowNames]){
     const path=join(dir,name+'.svg')
     await b.open(path)
     const still=await b.shot()

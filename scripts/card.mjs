@@ -63,7 +63,9 @@ function counter(x,y,value,color,size,anchor,start){
   }
   return '<g class="counter">'+frames+fade(start+duration-1,draw(value),'finish')+'</g>'
 }
-function profile(metrics){
+export const repositories=['NotchWave','Wanderlap','FlowDeck','swift-speak','Codequest']
+export const rowNames=repositories.map(name=>'project-'+name.toLowerCase())
+function profile(metrics,projectRows){
   const rows=readFileSync('data/portrait-outdoor.txt','utf8').trim().split(/\r?\n/)
   assert(rows.length===160&&rows.every(r=>/^[0-4]{160}$/.test(r)),'Invalid approved portrait B')
   let out=css+glow()
@@ -91,7 +93,11 @@ function profile(metrics){
     const y=352+i*46
     const m=metrics?.projects.get(repoName(name))
     const downloads=name==='CodeQuest'?'N/A':m?fmt(m.downloads):'-'
-    out+=fade(520+i*180,(i?rect(49,y-40,2,34,purple[1]):'')+rect(44,y-6,12,12,purple[2])+(!i?rect(47,y-3,6,6,bg):'')+text(76,y+6,name,white,16,700)+text(236,y+6,description,grey,14)+text(472,y+6,tools,grey,14)+text(767,y+6,m?fmt(m.stars):"—",accent,15,700,"end")+text(916,y+6,downloads,downloads==='N/A'?grey:white,15,700,'end'))
+    const arrowX=76+name.length*10+(name==='CodeQuest'?36:9)
+    const mark=(name==='CodeQuest'?text(174,y+5,'©',accent,16,700):'')+
+      '<path d="M0 10L10 0M1 0H10V9" transform="translate('+arrowX+' '+(y-5)+')" fill="none" stroke="'+accent+'" stroke-width="2"/>'
+    const row=fade(520+i*180,mark+(i?rect(49,y-23,2,17,purple[1]):'')+(i<work.length-1?rect(49,y+6,2,17,purple[1]):'')+rect(44,y-6,12,12,purple[2])+(!i?rect(47,y-3,6,6,bg):'')+text(76,y+6,name,white,16,700)+text(236,y+6,description,grey,14)+text(472,y+6,tools,grey,14)+text(767,y+6,m?fmt(m.stars):"—",accent,15,700,"end")+text(916,y+6,downloads,downloads==='N/A'?grey:white,15,700,'end'))
+    projectRows.push({body:row,alt:name+(name==='CodeQuest'?' ©':'')+' on GitHub. '+description+'. '+tools+'. '+(m?fmt(m.stars)+' stars. ':'')+(downloads==='N/A'?'Downloads not applicable.':downloads+' APK and EXE downloads.')})
   })
   return out
 }
@@ -103,7 +109,7 @@ function skills(){
   })
   return out
 }
-const introHeight=570
+const introHeight=329
 const intro=body=>wrap(960,introHeight,'Ayush Pandey','Full Stack Developer, MCA and selected work',body)
 const lower=(body,height=516)=>wrap(960,height,'Stack and contributions','Developer tools, public activity and ten weeks of contributions',css+body)
 const fmt=n=>n.toLocaleString('en-US')
@@ -144,13 +150,21 @@ export function render(snapshot){
   const days=s.days.slice(-70),annual=s.days.filter(d=>d.date.startsWith(year))
   const active=annual.filter(d=>d.contributionCount).length
   const m=stats(s)
-  const top=profile(m)
+  const rows=[]
+  const top=profile(m,rows)
   let out=skills()+activity(m,'AS OF '+date(s.date).toUpperCase()+', '+year)
   out+=calendar(days,s.total,active,m.longest)
-  const files={'profile.svg':wrap(960,1086,'Ayush Pandey — GitHub profile','Full Stack Developer pursuing an MCA in AI & ML at K.R. Mangalam University in Haryana, India. Selected projects, stack and activity.',top+rule(570)+'<g transform="translate(0 570)">'+out+'</g>'),'profile-top.svg':intro(top),'profile-bottom.svg':lower(out)}
+  const files={'profile.svg':wrap(960,1086,'Ayush Pandey — GitHub profile','Full Stack Developer pursuing an MCA in AI & ML at K.R. Mangalam University in Haryana, India. Selected projects, stack and activity.',top+rows.map(r=>r.body).join('')+rule(570)+'<g transform="translate(0 570)">'+out+'</g>'),'profile-top.svg':intro(top),'profile-bottom.svg':lower(out)}
+  const linkedRows=rows.map(({body,alt},i)=>{
+    const key=rowNames[i],url='https://github.com/AyushPandey218/'+repositories[i]
+    const h=i===rows.length-1?57:46
+    const fragment=css+'<g transform="translate(0 -'+(introHeight+i*46)+')">'+body+'</g>'
+    files[key+'.svg']=wrap(960,h,work[i][0],alt,fragment).replace(/<rect [^>]+>/,rect(0,0,960,h,bg))
+    return '<a href="'+url+'"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./'+key+'.png"><img src="./'+key+'.svg" width="960" align="middle" alt="'+xml(alt)+'"></picture></a>'
+  })
   const {buttons,assets}=linkButtons(s.views,s.date)
   Object.assign(files,assets)
-  files['README.md']=['<picture>','  <source media="(prefers-reduced-motion: reduce)" srcset="./profile-top.png">','  <img src="./profile-top.svg" alt="Ayush Pandey, Full Stack Developer pursuing an MCA in AI &amp; ML at K.R. Mangalam University in Haryana, India. NotchWave, WanderLap, FlowDeck, Swift Speak, and CodeQuest. Downloads do not apply to CodeQuest.">','</picture>','',...buttons,'','<picture>','  <source media="(prefers-reduced-motion: reduce)" srcset="./profile-bottom.png">','  <img src="./profile-bottom.svg" alt="Languages and stack, contribution calendar and weekly totals. '+fmt(m.commits)+' commits, '+fmt(m.stars)+' stars, '+fmt(m.downloads)+' APK + EXE downloads and a '+m.current+'-day streak.">','</picture>',''].join('\n')
+  files['README.md']=['<picture>','  <source media="(prefers-reduced-motion: reduce)" srcset="./profile-top.png">','  <img src="./profile-top.svg" width="960" align="middle" alt="Ayush Pandey, Full Stack Developer pursuing an MCA in AI &amp; ML at K.R. Mangalam University in Haryana, India. Selected work.">','</picture><br>',linkedRows.join('<br>\n'),'',...buttons,'','<picture>','  <source media="(prefers-reduced-motion: reduce)" srcset="./profile-bottom.png">','  <img src="./profile-bottom.svg" alt="Languages and stack, contribution calendar and weekly totals. '+fmt(m.commits)+' commits, '+fmt(m.stars)+' stars, '+fmt(m.downloads)+' APK + EXE downloads and a '+m.current+'-day streak.">','</picture>',''].join('\n')
   return files
 }
 // Nine rows of nine square pixels per icon.

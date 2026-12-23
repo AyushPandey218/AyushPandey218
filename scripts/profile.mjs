@@ -3,14 +3,14 @@ import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import assert from 'node:assert/strict'
 import {collect,validate,stats,shift,today,user,zone} from './activity.mjs'
-import {render} from './card.mjs'
+import {render,rowNames} from './card.mjs'
 import {check,safe,markdown} from './check.mjs'
 import {browser} from './browser.mjs'
 
 const mode=process.argv[2]
 const interval=Number(process.env.REFRESH_INTERVAL_DAYS??5)
 assert(Number.isSafeInteger(interval)&&interval>0,'Invalid REFRESH_INTERVAL_DAYS')
-const pngs=['profile.png','profile-top.png','profile-bottom.png']
+const pngs=['profile.png','profile-top.png','profile-bottom.png',...rowNames.map(key=>key+'.png')]
 function fixture(){
   const date='2024-03-01',days=Array.from({length:70},(_,i)=>({date:shift(date,i-69),contributionCount:i%6}))
   return {date,user,zone,views:1056,days,total:days.slice(9).reduce((n,d)=>n+d.contributionCount,0),firstYear:2023,history:[{year:2023,commits:234,total:0,counts:Array(365).fill(0)}],commits:1000,repoCount:1,
@@ -62,7 +62,7 @@ async function main(){
       const m=stats(s)
       assert(m.commits===1234&&m.stars===55&&m.downloads===9&&m.projects.get('swift-speak').downloads===9)
       assert(!render(s)['profile.svg'].includes('LANGUAGE SHARE'))
-      const row=render(s)['profile-top.svg'].split('>Swift Speak</text>')[1].split('>CodeQuest</text>')[0]
+      const row=render(s)['profile.svg'].split('>Swift Speak</text>')[1].split('>CodeQuest</text>')[0]
       assert(row.includes('>55</text>')&&row.includes('>9</text>'))
       const mixed=fixture()
       const rel=mixed.repos[0].releases[0]
@@ -76,7 +76,7 @@ async function main(){
       assert(stats(mixed).downloads===0)
       mixed.repos.push({id:'cq',name:'Codequest',stars:2,releaseCount:0,releases:[]})
       mixed.repoCount++
-      const top=render(mixed)['profile-top.svg']
+      const top=render(mixed)['profile.svg']
       assert(top.split('>Swift Speak</text>')[1].split('>CodeQuest</text>')[0].includes('>0</text>'))
       assert(top.split('>CodeQuest</text>')[1].includes('>N/A</text>'))
       console.log('PASS CodeQuest shows N/A while zero APK/EXE downloads remain numeric elsewhere')
@@ -93,6 +93,8 @@ async function main(){
       assert.throws(()=>safe('<script/>'))
       const md=render(s)['README.md']
       assert.throws(()=>markdown(md.replace('<picture>',''),md))
+      assert.throws(()=>markdown(md.replace('/swift-speak"','/wrong"'),md))
+      assert(render(s)['project-codequest.svg'].includes('>©</text>'))
       assert.throws(()=>markdown(md.replace('profile-link-1','missing'),md))
       console.log('PASS negative checks for truncation, totals, unsafe SVG and missing markup')
       const header=join(root,'header.svg')
@@ -108,7 +110,7 @@ async function main(){
       const needsRefresh=old.repos.some(r=>r.releases.some(l=>l.assets.some(a=>!a.name)))
       if(needsRefresh)console.log('Refreshing legacy snapshot for APK/EXE download counts.')
       else validate(old)
-      if(!needsRefresh&&['README.md',...pngs,'profile.svg','profile-top.svg','profile-bottom.svg','profile-views.svg',...[0,1,2,3,4].map(i=>'profile-link-'+i+'.svg')].every(p=>existsSync(p))&&today()<shift(old.date,interval)){console.log('Next refresh due '+shift(old.date,interval)+'. No changes.');return}
+      if(!needsRefresh&&['README.md',...pngs,'profile.svg','profile-top.svg','profile-bottom.svg','profile-views.svg',...rowNames.map(key=>key+'.svg'),...[0,1,2,3,4].map(i=>'profile-link-'+i+'.svg')].every(p=>existsSync(p))&&today()<shift(old.date,interval)){console.log('Next refresh due '+shift(old.date,interval)+'. No changes.');return}
     }
     mkdirSync(join(root,'data'))
     const data=test?fixture():await collect()

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="46" viewBox="0 0 960 46" role="img" aria-labelledby="title desc" font-family="ui-monospace,Consolas,Menlo,monospace"><title id="title">WanderLap</title><desc id="desc">WanderLap on GitHub. Indoor cycling tours. Live 3D navigation. 81 stars. 53 APK and EXE downloads.</desc><rect x="0" y="0" width="960" height="46" fill="#0d1117"/><style>.flash,.scan,.tick,.shard{opacity:0}@media (prefers-reduced-motion: no-preference){
+.in{animation:show 260ms ease-out backwards}
+.shard{transform-box:fill-box;transform-origin:center;animation:assemble 550ms cubic-bezier(.2,.7,.24,1)}
+.scan{animation:sweep 1080ms 220ms linear}
+.tick{animation:tick 1ms linear}
+.finish{animation:finish 1ms step-end backwards}
+@keyframes tick{from,to{opacity:1}}
+@keyframes finish{from{opacity:0}to{opacity:1}}
+@keyframes sweep{0%{opacity:0;transform:translateY(24px)}14%,85%{opacity:.95}100%{opacity:0;transform:translateY(256px)}}
+@keyframes assemble{0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.25)}20%{opacity:.95}100%{opacity:1;transform:translate(0,0) scale(1)}}.flash{opacity:0;animation:flash 600ms backwards}
+.grow{transform-box:fill-box;transform-origin:center bottom;animation:grow 380ms ease-out backwards}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes show{from{opacity:0}to{opacity:1}}
+
+@keyframes flash{0%,100%{opacity:0}45%{opacity:.6}}
+}</style><g transform="translate(0 -375)"><g class="in" style="animation-delay:700ms"><path d="M0 10L10 0M1 0H10V9" transform="translate(175 393)" fill="none" stroke="#bc8cff" stroke-width="2"/><rect x="49" y="375" width="2" height="17" fill="#553098"/><rect x="49" y="404" width="2" height="17" fill="#553098"/><rect x="44" y="392" width="12" height="12" fill="#8957e5"/><text x="76" y="404" fill="#edf2f8" font-size="16" font-weight="700" text-anchor="start">WanderLap</text><text x="236" y="404" fill="#a4adb9" font-size="14" font-weight="400" text-anchor="start">Indoor cycling tours</text><text x="472" y="404" fill="#a4adb9" font-size="14" font-weight="400" text-anchor="start">Live 3D navigation</text><text x="767" y="404" fill="#bc8cff" font-size="15" font-weight="700" text-anchor="end">81</text><text x="916" y="404" fill="#edf2f8" font-size="15" font-weight="700" text-anchor="end">53</text></g></g></svg>
