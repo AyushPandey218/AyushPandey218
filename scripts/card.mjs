@@ -174,7 +174,7 @@ export function linkButtons(){
     const path='profile-link-'+i+'.svg',w=caption.length*7+35
     const icon=pixelMark(i)
     files[path]=wrap(w,26,label,'Open '+label,css+fade(620+i*65,icon+text(28,17,caption,white,12,700)))
-    return '<a href="'+xml(url)+'"><img src="./'+path+'" align="middle" alt="'+xml(label)+'"></a>'
+    return '<a href="'+xml(url)+'"><img src="./'+path+'?v=2" width="'+w+'" align="middle" alt="'+xml(label)+'"></a>'
   })
   const views='<img src="https://komarev.com/ghpvc/?username=AyushPandey218&amp;color=8957e5&amp;style=flat-square&amp;label=Views" align="middle" width="104" alt="Total profile views">'
   return {buttons:['<p align="center">',...buttons,views,'</p>'],assets:files}
