@@ -5,6 +5,7 @@ export const shift=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice
 const first=d=>d.slice(0,4)+'-01-01'
 const checkCount=x=>assert(Number.isSafeInteger(x)&&x>=0,'Missing or invalid count')
 export function validate(s){
+  checkCount(s.views)
   assert(s.user===user && s.zone===zone && /^\d{4}-\d\d-\d\d$/.test(s.date) && shift(s.date,0)===s.date,'Invalid snapshot identity or date')
   const jan=first(s.date), start=[jan,shift(s.date,-69)].sort()[0]
   assert(s.days.length===1+(Date.parse(s.date)-Date.parse(start))/86400000,'Wrong calendar length')
@@ -45,6 +46,7 @@ export function validate(s){
       for(const asset of release.assets){
         assert(asset.id&&!unique.has(asset.id),'Missing or duplicate release asset')
         unique.add(asset.id)
+        assert(typeof asset.name==='string'&&asset.name.trim(),'Missing release asset filename. Run node scripts/profile.mjs to refresh.')
         checkCount(asset.downloadCount)
       }
     }
@@ -93,7 +95,7 @@ export async function collect(date=today()){
     const {user:u}=await graph(`query($login:String!,$cursor:String){
       user(login:$login){repositories(first:30,after:$cursor,privacy:PUBLIC,isFork:false,ownerAffiliations:[OWNER],orderBy:{field:NAME,direction:ASC}){
         totalCount pageInfo{hasNextPage endCursor}
-        nodes{id name stargazerCount releases(first:10){totalCount pageInfo{hasNextPage endCursor} nodes{id releaseAssets(first:20){totalCount pageInfo{hasNextPage endCursor} nodes{id downloadCount}}}}}
+        nodes{id name stargazerCount releases(first:10){totalCount pageInfo{hasNextPage endCursor} nodes{id releaseAssets(first:20){totalCount pageInfo{hasNextPage endCursor} nodes{id name downloadCount}}}}}
       }}}`,{cursor})
     const page=u.repositories
     s.repoCount??=page.totalCount
@@ -110,6 +112,13 @@ export async function collect(date=today()){
     assert(page.pageInfo.endCursor&&cursor!==page.pageInfo.endCursor,'Missing repository cursor')
     cursor=page.pageInfo.endCursor
   }while(true)
+  // Keep third-party requests separate from authenticated GitHub calls.
+  const badge=await fetch('https://komarev.com/ghpvc/?username='+user+'&label=Views&style=flat-square',{signal:AbortSignal.timeout(18000),redirect:'error'})
+  assert(badge.ok,'Profile view counter unavailable')
+  const svg=await badge.text()
+  const values=[...svg.matchAll(/<text\b[^>]*>\s*([0-9][0-9,]*)\s*<\/text>/gi)].map(m=>m[1].replaceAll(',',''))
+  assert(/<svg\b/i.test(svg)&&new Set(values).size===1,'Cannot verify profile view count')
+  s.views=Number(values[0])
   return validate(s)
 }
 
@@ -120,8 +129,8 @@ async function allPages(page,id,assets){
     const cursor=page.pageInfo.endCursor
     assert(cursor&&!seen.has(cursor),'Invalid release pagination')
     seen.add(cursor)
-    const field=assets?'Release{items:releaseAssets(first:100,after:$cursor){totalCount pageInfo{hasNextPage endCursor} nodes{id downloadCount}}}':
-      'Repository{items:releases(first:30,after:$cursor){totalCount pageInfo{hasNextPage endCursor} nodes{id releaseAssets(first:20){totalCount pageInfo{hasNextPage endCursor} nodes{id downloadCount}}}}}'
+    const field=assets?'Release{items:releaseAssets(first:100,after:$cursor){totalCount pageInfo{hasNextPage endCursor} nodes{id name downloadCount}}}':
+      'Repository{items:releases(first:30,after:$cursor){totalCount pageInfo{hasNextPage endCursor} nodes{id releaseAssets(first:20){totalCount pageInfo{hasNextPage endCursor} nodes{id name downloadCount}}}}}'
     const {node}=await github('graphql',{query:'query($id:ID!,$cursor:String!){node(id:$id){... on '+field+'}}',variables:{id,cursor}})
     page=node.items
     assert(page.totalCount===count,'Release data changed during fetch')
@@ -135,7 +144,7 @@ export function stats(s){
   const projects=new Map()
   let stars=0,downloads=0,current=0,longest=0,run=0
   for(const r of s.repos){
-    const n=r.releases.flatMap(t=>t.assets).reduce((a,b)=>a+b.downloadCount,0)
+    const n=r.releases.flatMap(t=>t.assets).filter(asset=>/\.(?:exe|apk)$/i.test(asset.name)).reduce((a,b)=>a+b.downloadCount,0)
     projects.set(r.name.toLowerCase(),{stars:r.stars,downloads:n})
     stars+=r.stars
     downloads+=n

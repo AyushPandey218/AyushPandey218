@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="121" height="26" viewBox="0 0 121 26" role="img" aria-labelledby="title desc" font-family="ui-monospace,Consolas,Menlo,monospace"><title id="title">Total profile views: 1,058 as of 2026-12-23</title><desc id="desc">Updated with the profile card</desc><rect x=".5" y=".5" width="120" height="25" rx="6" fill="#0d1117" stroke="#30363d"/><style>.flash,.scan,.tick,.shard{opacity:0}@media (prefers-reduced-motion: no-preference){
+.in{animation:show 260ms ease-out backwards}
+.shard{transform-box:fill-box;transform-origin:center;animation:assemble 550ms cubic-bezier(.2,.7,.24,1)}
+.scan{animation:sweep 1080ms 220ms linear}
+.tick{animation:tick 1ms linear}
+.finish{animation:finish 1ms step-end backwards}
+@keyframes tick{from,to{opacity:1}}
+@keyframes finish{from{opacity:0}to{opacity:1}}
+@keyframes sweep{0%{opacity:0;transform:translateY(24px)}14%,85%{opacity:.95}100%{opacity:0;transform:translateY(256px)}}
+@keyframes assemble{0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.25)}20%{opacity:.95}100%{opacity:1;transform:translate(0,0) scale(1)}}.flash{opacity:0;animation:flash 600ms backwards}
+.grow{transform-box:fill-box;transform-origin:center bottom;animation:grow 380ms ease-out backwards}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes show{from{opacity:0}to{opacity:1}}
+
+@keyframes flash{0%,100%{opacity:0}45%{opacity:.6}}
+}</style><g class="in" style="animation-delay:945ms"><rect x="11" y="8" width="2" height="2" fill="#bc8cff"/><rect x="13" y="8" width="2" height="2" fill="#bc8cff"/><rect x="15" y="8" width="2" height="2" fill="#bc8cff"/><rect x="17" y="8" width="2" height="2" fill="#bc8cff"/><rect x="19" y="8" width="2" height="2" fill="#bc8cff"/><rect x="9" y="10" width="2" height="2" fill="#bc8cff"/><rect x="21" y="10" width="2" height="2" fill="#bc8cff"/><rect x="7" y="12" width="2" height="2" fill="#bc8cff"/><rect x="13" y="12" width="2" height="2" fill="#bc8cff"/><rect x="15" y="12" width="2" height="2" fill="#bc8cff"/><rect x="17" y="12" width="2" height="2" fill="#bc8cff"/><rect x="23" y="12" width="2" height="2" fill="#bc8cff"/><rect x="9" y="14" width="2" height="2" fill="#bc8cff"/><rect x="21" y="14" width="2" height="2" fill="#bc8cff"/><rect x="11" y="16" width="2" height="2" fill="#bc8cff"/><rect x="13" y="16" width="2" height="2" fill="#bc8cff"/><rect x="15" y="16" width="2" height="2" fill="#bc8cff"/><rect x="17" y="16" width="2" height="2" fill="#bc8cff"/><rect x="19" y="16" width="2" height="2" fill="#bc8cff"/><text x="30" y="17" fill="#edf2f8" font-size="12" font-weight="700" text-anchor="start">Views</text><text x="113" y="17" fill="#bc8cff" font-size="12" font-weight="700" text-anchor="end">1,058</text></g></svg>

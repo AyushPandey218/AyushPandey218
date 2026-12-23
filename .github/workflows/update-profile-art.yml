@@ -5,6 +5,9 @@ on:
     - cron: "17 6 * * *"
   workflow_dispatch: {}
 
+env:
+  REFRESH_INTERVAL_DAYS: "5"
+
 permissions:
   contents: write
 
@@ -28,7 +31,7 @@ jobs:
         run: node scripts/profile.mjs "$MODE"
       - name: Publish only verified changes
         run: |
-          git add -- README.md data/profile.json profile.svg profile.png profile-{top,bottom}.{svg,png} profile-link-{0,1,2,3,4}.svg
+          git add -- README.md data/profile.json profile.svg profile.png profile-views.svg profile-{top,bottom}.{svg,png} profile-link-{0,1,2,3,4}.svg
           if git diff --cached --quiet; then
             echo 'Nothing changed.'
             exit 0

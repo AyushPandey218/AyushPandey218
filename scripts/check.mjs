@@ -21,7 +21,8 @@ export function markdown(html,md){
     assert(picture.includes('prefers-reduced-motion: reduce')&&picture.includes(name+'.png')&&picture.includes(name+'.svg'),'Markdown lost '+name)
   }
   const strip=html.slice(pictures[0].index+pictures[0][0].length,pictures[1].index)
-  assert(/<img\b[^>]*alt="Total profile views"/i.test(strip),'Markdown lost profile views')
+  assert(/<img\b[^>]*alt="Total profile views: [0-9,]+ as of [0-9-]+"/i.test(strip),'Markdown lost profile views')
+  assert(strip.includes('profile-views.svg')&&strip.includes('komarev.com/ghpvc/'),'Missing counter or view badge')
   const targets=[...md.matchAll(/<a href="([^"]+)"><img src="\.\/([^"]+)"/g)]
   assert(targets.length===5,'Missing button definitions')
   for(const [,url,path] of targets)assert([...strip.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].some(([,a,b])=>a.includes('href="'+url+'"')&&b.includes('<img ')&&b.includes(path)),'Markdown lost button '+path)
@@ -39,7 +40,7 @@ export async function check(dir='.',make=false,offline=false){
   console.log('PASS SVG allowlist and resource restrictions')
   await browser(async b=>{
     for(const name of Object.keys(expected).filter(n=>n.endsWith('.svg')))await b.open(join(dir,name))
-    console.log('PASS browser XML parsing and text bounds for eight SVGs')
+    console.log('PASS browser XML parsing and text bounds for nine SVGs')
     for(const name of ['profile','profile-top','profile-bottom']){
     const path=join(dir,name+'.svg')
     await b.open(path)

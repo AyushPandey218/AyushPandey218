@@ -86,11 +86,12 @@ function profile(metrics){
       out+=lit?tile(x,t,purple[1+((n*7+y*5+d)%3)],n,y,d):fade(d,rect(x,t,16,16,purple[1]),'flash')
     }
   }))
-  out+=rule(278)+heading(43,316,'SELECTED WORK')+text(236,316,'PROJECT')+text(472,316,'FEATURES')+text(767,316,'STARS',grey,14,400,'end')+text(916,316,'DOWNLOADS',grey,14,400,'end')
+  out+=rule(278)+heading(43,316,'SELECTED WORK')+text(236,316,'PROJECT')+text(472,316,'FEATURES')+text(767,316,'STARS',grey,14,400,'end')+text(916,316,'APK + EXE',grey,14,400,'end')
   work.forEach(([name,description,tools],i)=>{
     const y=352+i*46
     const m=metrics?.projects.get(repoName(name))
-    out+=fade(520+i*180,(i?rect(49,y-40,2,34,purple[1]):'')+rect(44,y-6,12,12,purple[2])+(!i?rect(47,y-3,6,6,bg):'')+text(76,y+6,name,white,16,700)+text(236,y+6,description,grey,14)+text(472,y+6,tools,grey,14)+text(767,y+6,m?fmt(m.stars):"—",accent,15,700,"end")+text(916,y+6,m?fmt(m.downloads):"—",white,15,700,"end"))
+    const downloads=name==='CodeQuest'?'N/A':m?fmt(m.downloads):'-'
+    out+=fade(520+i*180,(i?rect(49,y-40,2,34,purple[1]):'')+rect(44,y-6,12,12,purple[2])+(!i?rect(47,y-3,6,6,bg):'')+text(76,y+6,name,white,16,700)+text(236,y+6,description,grey,14)+text(472,y+6,tools,grey,14)+text(767,y+6,m?fmt(m.stars):"—",accent,15,700,"end")+text(916,y+6,downloads,downloads==='N/A'?grey:white,15,700,'end'))
   })
   return out
 }
@@ -111,7 +112,7 @@ function activity(m,caption){
   let out='<g transform="translate(0 -585)">'+rule(725)+heading(43,763,'PUBLIC ACTIVITY')+text(918,763,caption,grey,14,400,'end')
   const icons=['M0 12H6M18 12H24M6 12a6 6 0 1 0 12 0a6 6 0 1 0-12 0','M12 1L15 8L23 9L17 15L19 23L12 19L5 23L7 15L1 9L9 8Z','M12 1V16M5 9L12 16L19 9M2 16V22H22V16','M13 1C14 9 4 9 4 15A8 8 0 0 0 20 15L18 8L15 12Q17 6 13 1Z']
   const values=m?[fmt(m.commits),fmt(m.stars),fmt(m.downloads),m.current+(m.current===1?' day':' days')]:Array(4).fill('—')
-  ;['Total commits','Total stars','Release downloads','Current streak'].forEach((label,i)=>{
+  ;['Total commits','Total stars','APK + EXE downloads','Current streak'].forEach((label,i)=>{
     const x=52+224*i
     if(i)out+=rect(x-31,795,1,62,line)
     out+=fade(690+i*205,'<path transform="translate('+x+' 798)" stroke="'+purple[2]+'" stroke-width="2" fill="none" d="'+icons[i]+'"/>'+counter(x+37,822,values[i],white,Math.min(32,Math.floor(245/values[i].length)),'start',690+i*205)+text(x,855,label))
@@ -147,9 +148,9 @@ export function render(snapshot){
   let out=skills()+activity(m,'AS OF '+date(s.date).toUpperCase()+', '+year)
   out+=calendar(days,s.total,active,m.longest)
   const files={'profile.svg':wrap(960,1086,'Ayush Pandey — GitHub profile','Full Stack Developer pursuing an MCA in AI & ML at K.R. Mangalam University in Haryana, India. Selected projects, stack and activity.',top+rule(570)+'<g transform="translate(0 570)">'+out+'</g>'),'profile-top.svg':intro(top),'profile-bottom.svg':lower(out)}
-  const {buttons,assets}=linkButtons()
+  const {buttons,assets}=linkButtons(s.views,s.date)
   Object.assign(files,assets)
-  files['README.md']=['<picture>','  <source media="(prefers-reduced-motion: reduce)" srcset="./profile-top.png">','  <img src="./profile-top.svg" alt="Ayush Pandey, Full Stack Developer pursuing an MCA in AI &amp; ML at K.R. Mangalam University in Haryana, India. NotchWave, WanderLap, FlowDeck, Swift Speak, and CodeQuest.">','</picture>','',...buttons,'','<picture>','  <source media="(prefers-reduced-motion: reduce)" srcset="./profile-bottom.png">','  <img src="./profile-bottom.svg" alt="Languages and stack, contribution calendar and weekly totals. '+fmt(m.commits)+' commits, '+fmt(m.stars)+' stars, '+fmt(m.downloads)+' downloads and a '+m.current+'-day streak.">','</picture>',''].join('\n')
+  files['README.md']=['<picture>','  <source media="(prefers-reduced-motion: reduce)" srcset="./profile-top.png">','  <img src="./profile-top.svg" alt="Ayush Pandey, Full Stack Developer pursuing an MCA in AI &amp; ML at K.R. Mangalam University in Haryana, India. NotchWave, WanderLap, FlowDeck, Swift Speak, and CodeQuest. Downloads do not apply to CodeQuest.">','</picture>','',...buttons,'','<picture>','  <source media="(prefers-reduced-motion: reduce)" srcset="./profile-bottom.png">','  <img src="./profile-bottom.svg" alt="Languages and stack, contribution calendar and weekly totals. '+fmt(m.commits)+' commits, '+fmt(m.stars)+' stars, '+fmt(m.downloads)+' APK + EXE downloads and a '+m.current+'-day streak.">','</picture>',''].join('\n')
   return files
 }
 // Nine rows of nine square pixels per icon.
@@ -167,7 +168,7 @@ function pixelMark(i){
   })
   return pixels
 }
-export function linkButtons(){
+export function linkButtons(count,asOf){
   const files={}
   const buttons=links.map(([label,url],i)=>{
     const caption=['Portfolio','LinkedIn','Instagram','Coffee','Wise'][i]
@@ -176,6 +177,10 @@ export function linkButtons(){
     files[path]=wrap(w,26,label,'Open '+label,css+fade(620+i*65,icon+text(28,17,caption,white,12,700)))
     return '<a href="'+xml(url)+'"><img src="./'+path+'?v=2" width="'+w+'" align="middle" alt="'+xml(label)+'"></a>'
   })
-  const views='<img src="https://komarev.com/ghpvc/?username=AyushPandey218&amp;color=8957e5&amp;style=flat-square&amp;label=Views" align="middle" width="104" alt="Total profile views">'
+  const number=fmt(count),w=81+number.length*8
+  const eye=[0,0,124,130,313,130,124,0,0].map((bits,y)=>Array.from({length:9},(_,x)=>bits&(256>>x)?rect(7+x*2,4+y*2,2,2,accent):'').join('')).join('')
+  const title='Total profile views: '+number+' as of '+asOf
+  files['profile-views.svg']=wrap(w,26,title,'Updated with the profile card',css+fade(945,eye+text(30,17,'Views',white,12,700)+text(w-8,17,number,accent,12,700,'end')))
+  const views='<img src="./profile-views.svg?v='+count+'" align="middle" width="'+w+'" alt="'+xml(title)+'"><img src="https://komarev.com/ghpvc/?username=AyushPandey218&amp;style=pixel" width="1" height="1" alt="">'
   return {buttons:['<p align="center">',...buttons,views,'</p>'],assets:files}
 }
