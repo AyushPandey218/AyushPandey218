@@ -13,6 +13,7 @@ export function safe(source){
   if(source.includes('animation:'))assert(source.includes('@media (prefers-reduced-motion: no-preference)')&&!source.includes('infinite'),'Unsafe animation')
 }
 export function markdown(html,md){
+  assert(!/<details\b/i.test(md),'Unexpected expanded statistics section')
   const pictures=[...html.matchAll(/<picture\b[^>]*>[\s\S]*?<\/picture>/gi)]
   assert(pictures.length===2,'Markdown lost picture element')
   for(const [i,name] of ['profile-top','profile-bottom'].entries()){

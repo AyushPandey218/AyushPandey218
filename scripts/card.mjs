@@ -63,7 +63,7 @@ function counter(x,y,value,color,size,anchor,start){
   }
   return '<g class="counter">'+frames+fade(start+duration-1,draw(value),'finish')+'</g>'
 }
-function profile(metrics,summary=[]){
+function profile(metrics){
   const rows=readFileSync('data/portrait-outdoor.txt','utf8').trim().split(/\r?\n/)
   assert(rows.length===160&&rows.every(r=>/^[0-4]{160}$/.test(r)),'Invalid approved portrait B')
   let out=css+glow()
@@ -90,7 +90,6 @@ function profile(metrics,summary=[]){
   work.forEach(([name,description,tools],i)=>{
     const y=352+i*46
     const m=metrics?.projects.get(repoName(name))
-    summary.push(m?name+' has '+fmt(m.stars)+' stars and '+fmt(m.downloads)+' release asset downloads.':name+' has no matching public non-fork repository in this snapshot.')
     out+=fade(520+i*180,(i?rect(49,y-40,2,34,purple[1]):'')+rect(44,y-6,12,12,purple[2])+(!i?rect(47,y-3,6,6,bg):'')+text(76,y+6,name,white,16,700)+text(236,y+6,description,grey,14)+text(472,y+6,tools,grey,14)+text(767,y+6,m?fmt(m.stars):"—",accent,15,700,"end")+text(916,y+6,m?fmt(m.downloads):"—",white,15,700,"end"))
   })
   return out
@@ -120,7 +119,7 @@ function activity(m,caption){
   return out+rule(884)+heading(43,924,'CONTRIBUTIONS')
 }
 
-function calendar(days,total,active,longest,summary){
+function calendar(days,total,active,longest){
   const start=days[0].date,end=days.at(-1).date
   let body=text(916,924,date(start)+' – '+date(end)+', '+end.slice(0,4),grey,14,400,'end')
   const weeks=Array.from({length:10},(_,i)=>days.slice(i*7,i*7+7).reduce((n,d)=>n+d.contributionCount,0))
@@ -132,7 +131,6 @@ function calendar(days,total,active,longest,summary){
   weeks.forEach((value,i)=>{
     const x=310+i*32,h=Math.round(value/max*72)
     body+=rect(x,1056,20,1,line)+fade(1460+i*65,rect(x,1056-h,20,h,purple[value===max?3:2]),'grow')+fade(1670+i*62,text(x+10,1049-h,fmt(value),white,value>999?10:12,400,'middle'))
-    summary.push('The week beginning '+days[i*7].date+' had '+fmt(value)+' contributions.')
   })
   body+=text(310,1075,date(start),grey,12)+text(618,1075,date(end),grey,12,400,'end')
   ;[[fmt(total),'Contributions'],[fmt(active),'Active days'],[longest+' days','Longest streak']].forEach(([value,label],i)=>{
@@ -145,20 +143,13 @@ export function render(snapshot){
   const days=s.days.slice(-70),annual=s.days.filter(d=>d.date.startsWith(year))
   const active=annual.filter(d=>d.contributionCount).length
   const m=stats(s)
-  const summary=[
-    'Through '+date(s.date)+', '+year+', GitHub recorded '+fmt(m.commits)+' commit contributions since account creation.',
-    'Owned public non-fork repositories have '+fmt(m.stars)+' stars and '+fmt(m.downloads)+' GitHub release asset downloads in total.',
-    'The current streak is '+m.current+' days, counting through yesterday if today is still empty.',
-    'This year has '+fmt(s.total)+' contributions across '+active+' active days. The longest streak this year is '+m.longest+' days.'
-  ]
-  const top=profile(m,summary)
+  const top=profile(m)
   let out=skills()+activity(m,'AS OF '+date(s.date).toUpperCase()+', '+year)
-  out+=calendar(days,s.total,active,m.longest,summary)
-  for(let i=0;i<70;i+=7)summary.push(days.slice(i,i+7).map(d=>d.date+' had '+fmt(d.contributionCount)+' contributions.').join(' '))
-  const files={'profile.svg':wrap(960,1086,'Ayush Pandey — GitHub profile','Full Stack Developer pursuing an MCA in AI & ML at K.R. Mangalam University in Haryana, India. Selected projects, stack and activity. Numeric details follow the card.',top+rule(570)+'<g transform="translate(0 570)">'+out+'</g>'),'profile-top.svg':intro(top),'profile-bottom.svg':lower(out)}
+  out+=calendar(days,s.total,active,m.longest)
+  const files={'profile.svg':wrap(960,1086,'Ayush Pandey — GitHub profile','Full Stack Developer pursuing an MCA in AI & ML at K.R. Mangalam University in Haryana, India. Selected projects, stack and activity.',top+rule(570)+'<g transform="translate(0 570)">'+out+'</g>'),'profile-top.svg':intro(top),'profile-bottom.svg':lower(out)}
   const {buttons,assets}=linkButtons()
   Object.assign(files,assets)
-  files['README.md']=['<picture>','  <source media="(prefers-reduced-motion: reduce)" srcset="./profile-top.png">','  <img src="./profile-top.svg" alt="Ayush Pandey, Full Stack Developer pursuing an MCA in AI &amp; ML at K.R. Mangalam University in Haryana, India. NotchWave, WanderLap, FlowDeck, Swift Speak, and CodeQuest.">','</picture>','',...buttons,'','<picture>','  <source media="(prefers-reduced-motion: reduce)" srcset="./profile-bottom.png">','  <img src="./profile-bottom.svg" alt="Languages and stack, public activity, contribution calendar and weekly totals">','</picture>','','<details>','<summary>Activity, weekly totals and daily contributions in text</summary>','',summary.join('\n\n'),'', '</details>',''].join('\n')
+  files['README.md']=['<picture>','  <source media="(prefers-reduced-motion: reduce)" srcset="./profile-top.png">','  <img src="./profile-top.svg" alt="Ayush Pandey, Full Stack Developer pursuing an MCA in AI &amp; ML at K.R. Mangalam University in Haryana, India. NotchWave, WanderLap, FlowDeck, Swift Speak, and CodeQuest.">','</picture>','',...buttons,'','<picture>','  <source media="(prefers-reduced-motion: reduce)" srcset="./profile-bottom.png">','  <img src="./profile-bottom.svg" alt="Languages and stack, contribution calendar and weekly totals. '+fmt(m.commits)+' commits, '+fmt(m.stars)+' stars, '+fmt(m.downloads)+' downloads and a '+m.current+'-day streak.">','</picture>',''].join('\n')
   return files
 }
 // Nine rows of nine square pixels per icon.
@@ -172,18 +163,19 @@ const marks=[
 function pixelMark(i){
   let pixels=''
   marks[i].forEach((bits,y)=>{
-    for(let x=0;x<9;x++)if(bits&(256>>x))pixels+=rect(8+x*2,7+y*2,2,2,y<3?'#dcc0ff':accent)
+    for(let x=0;x<9;x++)if(bits&(256>>x))pixels+=rect(6+x*2,4+y*2,2,2,y<3?'#dcc0ff':accent)
   })
   return pixels
 }
 export function linkButtons(){
   const files={}
   const buttons=links.map(([label,url],i)=>{
-    const path='profile-link-'+i+'.svg',w=label.length*8+44
+    const caption=['Portfolio','LinkedIn','Instagram','Coffee','Wise'][i]
+    const path='profile-link-'+i+'.svg',w=caption.length*7+35
     const icon=pixelMark(i)
-    files[path]=wrap(w,32,label,'Open '+label,css+fade(620+i*65,icon+text(33,21,label,white,13,700)))
+    files[path]=wrap(w,26,label,'Open '+label,css+fade(620+i*65,icon+text(28,17,caption,white,12,700)))
     return '<a href="'+xml(url)+'"><img src="./'+path+'" align="middle" alt="'+xml(label)+'"></a>'
   })
-  const views='<img src="https://komarev.com/ghpvc/?username=AyushPandey218&amp;color=8957e5&amp;style=for-the-badge&amp;label=Total%20profile%20views" align="middle" height="30" alt="Total profile views">'
+  const views='<img src="https://komarev.com/ghpvc/?username=AyushPandey218&amp;color=8957e5&amp;style=flat-square&amp;label=Views" align="middle" width="104" alt="Total profile views">'
   return {buttons:['<p align="center">',...buttons,views,'</p>'],assets:files}
 }

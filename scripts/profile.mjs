@@ -56,8 +56,8 @@ async function main(){
       const m=stats(s)
       assert(m.commits===1234&&m.stars===55&&m.downloads===9&&m.projects.get('swift-speak').downloads===9)
       assert(!render(s)['profile.svg'].includes('LANGUAGE SHARE'))
-      const row=render(s)['README.md']
-      assert(row.includes('Swift Speak has 55 stars and 9 release asset downloads.'))
+      const row=render(s)['profile-top.svg'].split('>Swift Speak</text>')[1].split('>CodeQuest</text>')[0]
+      assert(row.includes('>55</text>')&&row.includes('>9</text>'))
       const missing=fixture()
       missing.repos[0].releases[0].assets.pop()
       assert.throws(()=>validate(missing),/Incomplete release assets/)
