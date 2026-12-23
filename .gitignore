@@ -1,0 +1,18 @@
+# Design experiments and source photographs stay local
+/mockups/
+/source-photo.*
+/source-prepped*.png
+/data/portrait-preview.png
+/data/portrait.txt
+*.jpg
+*.jpeg
+*.webp
+*.heic
+# Local settings and build artifacts
+.env
+.env.*
+node_modules/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
